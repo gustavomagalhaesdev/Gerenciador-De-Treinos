@@ -123,3 +123,11 @@ ul>.gh:first-child{padding-top:4px}
 .ft.fin{background:color-mix(in srgb,var(--ok) 12%,var(--card));border-color:color-mix(in srgb,var(--ok) 40%,var(--bd))}
 .ft.fin .fl,.ft.fin .ftp{color:var(--ok)}
 .btn.fin{background:var(--ok);color:var(--on)}
+.psec{margin-top:18px}
+.psh{display:flex;align-items:center;justify-content:space-between;width:100%;background:transparent;color:var(--tx);padding:0;border-radius:0;font-weight:400;text-align:left;min-height:44px}
+.psl{display:block;flex:1;min-width:0}
+.psl .ct,.psl .ps{display:block}
+.chv{flex:none;color:var(--mu);font-size:20px;padding-left:12px;transition:transform .15s}
+.chv.up{transform:rotate(180deg)}
+.prl{margin-top:10px}
+.prw{display:block;width:100%;text-align:left;background:transparent;color:var(--tx);border:0;border-top:1px solid var(--bd);border-radius:0;padding:12px 0;font-weight:500}
