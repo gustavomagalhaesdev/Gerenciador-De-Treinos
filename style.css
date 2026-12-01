@@ -114,3 +114,12 @@ ul>.gh:first-child{padding-top:4px}
 .fe.done{text-decoration:line-through;color:var(--mu)}
 .dh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:14px 0 8px}
 .dsm{display:block;margin-top:2px;font-size:16px;font-weight:600}
+.pn{font-size:16px;font-weight:600;word-break:break-word}
+.cmp{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-top:1px solid var(--bd);font-size:16px}
+.cmp2{display:flex;gap:12px;flex-wrap:wrap;font-size:14px;padding:0 0 6px}
+.up{color:var(--ok);font-weight:600}
+.dn{color:#e03131;font-weight:600}
+.eq{color:var(--mu)}
+.ft.fin{background:color-mix(in srgb,var(--ok) 12%,var(--card));border-color:color-mix(in srgb,var(--ok) 40%,var(--bd))}
+.ft.fin .fl,.ft.fin .ftp{color:var(--ok)}
+.btn.fin{background:var(--ok);color:var(--on)}
