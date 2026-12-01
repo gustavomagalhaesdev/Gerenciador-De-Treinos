@@ -1,5 +1,5 @@
 var KEY=document.body.dataset.key||"treinos-v1",S={lists:[],active:null},editing=false,openId=null,menuId=null,histId=null,lastG="",addMode=null,addMenu=false,addAt="",gmId=null,inList=false,addNew=false;
-var inSet=false,ordOpen=false;
+var inSet=false,ordOpen=false,selDay=null,newDays=[],newName="";
 function getTheme(){try{return localStorage.getItem(KEY+"-tema")||"auto"}catch(e){return "auto"}}
 function applyTheme(t){var r=document.documentElement;if(t==="light"||t==="dark")r.setAttribute("data-theme",t);else r.removeAttribute("data-theme")}
 function setTheme(t){try{localStorage.setItem(KEY+"-tema",t)}catch(e){}applyTheme(t)}
@@ -72,24 +72,52 @@ function listHtml(l){
 }
 var DW=["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"],DM=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 function todayLabel(){var d=new Date();return DW[d.getDay()]+", "+d.getDate()+" de "+DM[d.getMonth()]}
+function dateLabel(i){var n=new Date(),d=new Date(n.getFullYear(),n.getMonth(),n.getDate()-n.getDay()+i);return DW[d.getDay()]+", "+d.getDate()+" de "+DM[d.getMonth()]}
 function nfeitos(l){return l.items.filter(function(i){return i.done}).length}
 function barHtml(d,n){return '<span class="bar"><i style="width:'+(n?Math.round(d/n*100):0)+'%"></i></span>'}
 function nextList(){var all=function(l){return l.items.length>0&&nfeitos(l)===l.items.length};var b=S.lists.filter(function(l){return !all(l)});return b[0]||S.lists[0]}
-function featHtml(l){
+function featHtml(l,lab){
   var d=nfeitos(l),n=l.items.length,gs=gsync(l);
-  return '<div class="card ft"><div class="fl">Próximo treino</div><div class="fr"><span class="h ftn">'+esc(l.name)+'</span><span class="h ftp">'+d+'/'+n+'</span></div>'+(gs.length?'<div class="mu fg">'+esc(gs.join(" · "))+'</div>':'')+barHtml(d,n)+'<button class="btn bw" data-open="'+l.id+'">'+(d?'Continuar treino':'Iniciar treino')+'</button></div>'
+  function ln(i){return '<p class="fe'+(i.done?' done':'')+'">'+esc(i.text)+'</p>'}
+  var b=l.items.filter(function(i){return !gk(i)}).map(ln).join("");
+  gs.forEach(function(g){var k=g.toLowerCase();b+='<p class="fgt">'+esc(g)+'</p>'+l.items.filter(function(i){return gk(i)===k}).map(ln).join("")});
+  return '<div class="card ft"><div class="fl">'+esc(lab||"Próximo treino")+'</div><div class="fr"><span class="h ftn">'+esc(l.name)+'</span><span class="h ftp">'+d+'/'+n+'</span></div><div class="fx">'+(b||'<p class="fe pg">Nenhum exercício ainda.</p>')+'</div><button class="btn bw" data-open="'+l.id+'">'+(d?'Continuar treino':'Iniciar treino')+'</button></div>'
 }
 function cardHtml(l){
   var d=nfeitos(l),n=l.items.length,gs=gsync(l);
-  return '<button class="tc" data-open="'+l.id+'"><span class="tcr"><span class="h tn">'+esc(l.name)+'</span><span class="pg">'+d+'/'+n+' feitos</span></span>'+(gs.length?'<span class="tm">'+esc(gs.join(" · "))+'</span>':'')+barHtml(d,n)+'</button>'
+  return '<button class="tc" data-open="'+l.id+'"><span class="tcr"><span class="h tn">'+esc(l.name)+'</span><span class="pg">'+d+'/'+n+' feitos</span></span>'+(gs.length?'<span class="tm">'+esc(gs.join(" · "))+'</span>':'')+(l.days&&l.days.length?'<span class="tm">'+dayNames(l.days)+'</span>':'')+barHtml(d,n)+'</button>'
+}
+var DL=["D","S","T","Q","Q","S","S"],DAB=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
+function dayNames(a){return a.map(function(i){return DAB[i]}).join(" · ")}
+function stripHtml(sd,td){
+  var n=new Date(),st=new Date(n.getFullYear(),n.getMonth(),n.getDate()-n.getDay()),h='<div class="wk hw" role="group" aria-label="Dias da semana">';
+  for(var i=0;i<7;i++){var d=new Date(st.getFullYear(),st.getMonth(),st.getDate()+i),has=S.lists.some(function(l){return l.days&&l.days.indexOf(i)>=0});
+    h+='<button class="ws'+(i===td?' td':'')+(i===sd?' sel':'')+'" data-sd="'+i+'" aria-pressed="'+(i===sd)+'" aria-label="'+DW[i]+', dia '+d.getDate()+'"><span>'+DL[i]+'</span><b>'+d.getDate()+'</b><i class="dd'+(has?' h':'')+'"></i></button>'}
+  return h+'</div>'
+}
+function daysHtml(l){
+  var ds=l.days||[];
+  return '<div class="pg dl">Dias da semana</div><div class="wk" role="group" aria-label="Dias da semana deste treino">'+DAB.map(function(n,i){return '<button class="wd'+(ds.indexOf(i)>=0?' on':'')+'" data-dy="'+i+'" aria-pressed="'+(ds.indexOf(i)>=0)+'" aria-label="'+DW[i]+'">'+n+'</button>'}).join("")+'</div>'
 }
 function homeHtml(){
-  var f=S.lists.length?nextList():null,h='<div class="mu dt">'+todayLabel()+'</div><h1 class="h pt">Treinos</h1>';
-  if(f)h+=featHtml(f);
-  var rest=S.lists.filter(function(l){return l!==f});
-  if(rest.length)h+='<div class="mu sl">Seus treinos</div><div class="cards">'+rest.map(cardHtml).join("")+'</div>';
+  var td=new Date().getDay(),sd=selDay==null?td:selDay,hasDays=S.lists.some(function(l){return l.days&&l.days.length}),feat=[],
+  h='<div class="mu dt">'+(hasDays?dateLabel(sd):todayLabel())+'</div><h1 class="h pt">'+(hasDays?(sd===td?"Hoje":DW[sd]):"Treinos")+'</h1>';
+  if(S.lists.length){
+    h+=stripHtml(sd,td);
+    if(hasDays){
+      feat=S.lists.filter(function(l){return l.days&&l.days.indexOf(sd)>=0});
+      var lab=sd===td?"Treino de hoje":"Treino de "+DW[sd].toLowerCase();
+      if(feat.length)h+=feat.map(function(l){return featHtml(l,lab)}).join("")+'<p class="pg ps">Toque em outro dia para ver o treino dele.</p>';
+      else h+='<div class="card"><div class="h ct">Dia de descanso</div><p class="pg ps">Nenhum treino marcado para '+(sd===td?"hoje":DW[sd].toLowerCase())+'. Use “Cadastrar treino” para criar um.</p></div>'
+    }else{
+      var f=nextList();feat=[f];h+=featHtml(f,"Próximo treino");
+      h+='<p class="pg ps">Abra um treino e marque os dias da semana para ele aparecer no dia certo.</p>'
+    }
+  }
+  var rest=hasDays?S.lists.filter(function(l){return !(l.days&&l.days.length)}):S.lists.filter(function(l){return feat.indexOf(l)<0});
+  if(rest.length)h+='<div class="mu sl">'+(hasDays?"Sem dia marcado":"Seus treinos")+'</div><div class="cards">'+rest.map(cardHtml).join("")+'</div>';
   h+=addNew
-    ?'<div class="row" style="margin-top:14px"><input id="nl" placeholder="Nome do treino (ex: A | Push)" maxlength="40" autocomplete="off"><button id="al">Criar</button><button class="g" data-nc="1" aria-label="Cancelar">✕</button></div>'
+    ?'<div class="card" style="margin-top:14px"><div class="row"><input id="nl" placeholder="Nome do treino (ex: A | Push)" maxlength="40" autocomplete="off" value="'+esc(newName)+'"><button class="g" data-nc="1" aria-label="Cancelar">✕</button></div><div class="pg dl">Dias da semana</div><div class="wk" role="group" aria-label="Dias da semana do novo treino">'+DAB.map(function(n,i){return '<button class="wd'+(newDays.indexOf(i)>=0?' on':'')+'" data-nd="'+i+'" aria-pressed="'+(newDays.indexOf(i)>=0)+'" aria-label="'+DW[i]+'">'+n+'</button>'}).join("")+'</div><button id="al" class="btn bw">Criar treino</button></div>'
     :'<button id="nt" class="addd">+ Cadastrar treino</button>';
   if(!S.lists.length)h+='<div class="em">Nenhum treino ainda. Toque em “Cadastrar treino” para criar o primeiro, como “A | Push” ou “Costas”.</div>';
   return h
@@ -101,13 +129,13 @@ function render0(){
   hm.hidden=inList;v.hidden=!inList;nv.hidden=inList;
   if(!inList){nv.innerHTML=navHtml();hm.innerHTML=homeHtml();v.innerHTML="";return}
   var d=nfeitos(l),n=l.items.length;
-  v.innerHTML='<button class="bk" data-home="1">← Treinos</button><div class="lh">'+(editing?'<input id="rn" value="'+esc(l.name)+'" maxlength="40"><button id="rok" style="margin-left:8px">OK</button>':'<h1 class="h pt lt">'+esc(l.name)+'</h1><span class="pg">'+d+'/'+n+' feitos</span>')+'</div>'+barHtml(d,n)
+  v.innerHTML='<button class="bk" data-home="1">← Treinos</button><div class="lh">'+(editing?'<input id="rn" value="'+esc(l.name)+'" maxlength="40"><button id="rok" style="margin-left:8px">OK</button>':'<h1 class="h pt lt">'+esc(l.name)+'</h1><span class="pg">'+d+'/'+n+' feitos</span>')+'</div>'+barHtml(d,n)+daysHtml(l)
    +topHtml(l)
    +'<ul>'+listHtml(l)+'</ul>'
    +'<div class="row" style="margin-top:14px;justify-content:space-between"><button class="g" id="rs">Desmarcar todos</button><button class="g" id="rnb">Renomear</button><button class="g" id="dl">Excluir treino</button></div>'
    +fabHtml();
 }
-function addList(){var i=document.getElementById("nl"),n=i?i.value.trim():"";if(!n)return;var l={id:uid(),name:n,items:[]};S.lists.push(l);S.active=l.id;addNew=false;lastG="";addMode=null;addMenu=false;addAt="";gmId=null;save();render()}
+function addList(){var i=document.getElementById("nl"),n=i?i.value.trim():"";if(!n)return;if(!newDays.length){alert("Selecione pelo menos um dia da semana.");return}var l={id:uid(),name:n,items:[],days:newDays.slice()};S.lists.push(l);S.active=l.id;if(newDays.indexOf(selDay==null?new Date().getDay():selDay)<0)selDay=newDays[0];newDays=[];newName="";addNew=false;lastG="";addMode=null;addMenu=false;addAt="";gmId=null;save();render()}
 function addItem(){var l=cur(),i=document.getElementById("ni"),n=i?i.value.trim():"";if(!n||!l)return;var g="";if(addMode==="eg"){var f=gsync(l).find(function(x){return x.toLowerCase()===addAt});g=f||""}else{var sg=document.getElementById("ngs");g=ensureGroup(l,sg?sg.value:"")}lastG=g;if(addMode==="e")addAt=g.toLowerCase();place(l,{id:uid(),text:n,done:false,g:g});save();render();var ni=document.getElementById("ni");if(ni)ni.focus()}
 function addGroup(){var l=cur(),i=document.getElementById("ngn"),n=i?i.value.trim():"";if(!l||!n)return;var g=ensureGroup(l,n);lastG=g;addMode="eg";addAt=g.toLowerCase();save();render();var ni=document.getElementById("ni");if(ni){ni.focus();if(ni.scrollIntoView)ni.scrollIntoView({block:"center"})}}
 function rename(){var l=cur(),i=document.getElementById("rn");if(l&&i&&i.value.trim())l.name=i.value.trim();editing=false;save();render()}
@@ -124,8 +152,8 @@ document.addEventListener("change",function(e){var t=e.target;if(t&&t.id==="ngs"
 document.addEventListener("click",function(e){
   var b=e.target.closest("button");if(!b){if(menuId||gmId||addMenu){menuId=null;gmId=null;addMenu=false;render()}return}var l=cur();if(!b.dataset.mn)menuId=null;if(!b.dataset.gm)gmId=null;if(b.id!=="plus")addMenu=false;
   if(b.dataset.open){S.active=b.dataset.open;inList=true;editing=false;lastG="";addMode=null;addMenu=false;addAt="";openId=null;histId=null;try{history.pushState({tr:1},"")}catch(x){}}
-  else if(b.id==="nt"){addNew=true;render();var nl=document.getElementById("nl");if(nl)nl.focus();return}
-  else if(b.dataset.nc){addNew=false;render();return}
+  else if(b.id==="nt"){addNew=true;newName="";newDays=[selDay==null?new Date().getDay():selDay];render();var nl=document.getElementById("nl");if(nl)nl.focus();return}
+  else if(b.dataset.nc){addNew=false;newName="";newDays=[];render();return}
   else if(b.id==="al"){return addList()}
   else if(b.dataset.home){if(history.state&&history.state.tr){history.back();return}inList=false;editing=false;addMode=null;addMenu=false;addAt="";openId=null;histId=null}
   else if(b.id==="ai"){return addItem()}
@@ -157,6 +185,9 @@ document.addEventListener("click",function(e){
   else if(b.dataset.tab==="c"){if(!inSet){inSet=true;addNew=false;try{history.pushState({tr:1},"")}catch(x){}}}
   else if(b.dataset.tab==="t"){if(inSet){if(history.state&&history.state.tr){history.back();return}inSet=false}}
   else if(b.dataset.th){setTheme(b.dataset.th)}
+  else if(b.dataset.sd){selDay=+b.dataset.sd}
+  else if(b.dataset.nd){var nlx=document.getElementById("nl");newName=nlx?nlx.value:"";var dd2=+b.dataset.nd,ix3=newDays.indexOf(dd2);if(ix3>=0)newDays.splice(ix3,1);else newDays.push(dd2);newDays.sort(function(x,y){return x-y})}
+  else if(b.dataset.dy&&l){var dn=+b.dataset.dy,ds=l.days=Array.isArray(l.days)?l.days:[],ix2=ds.indexOf(dn);if(ix2>=0)ds.splice(ix2,1);else{ds.push(dn);ds.sort(function(x,y){return x-y})}}
   else return;
   save();render();
 });
@@ -175,7 +206,7 @@ function exportBackup(){
 function cleanData(d){
   if(!d||!Array.isArray(d.lists))return null;
   var lists=d.lists.filter(function(l){return l&&typeof l==="object"}).map(function(l){
-    l.id=l.id||uid();l.name=String(l.name||"Treino");l.groups=Array.isArray(l.groups)?l.groups.map(String):[];
+    l.id=l.id||uid();l.name=String(l.name||"Treino");l.groups=Array.isArray(l.groups)?l.groups.map(String):[];l.days=Array.isArray(l.days)?l.days.map(Number).filter(function(n){return n>=0&&n<=6}):[];
     l.items=(Array.isArray(l.items)?l.items:[]).filter(function(i){return i&&typeof i==="object"}).map(function(i){
       i.id=i.id||uid();i.text=String(i.text||"");i.done=!!i.done;
       i.sets=Array.isArray(i.sets)?i.sets:[];if(i.hist&&!Array.isArray(i.hist))i.hist=[];
