@@ -112,3 +112,5 @@ ul>.gh:first-child{padding-top:4px}
 .fgt{margin:14px 0 4px;font-size:14px;font-weight:700;text-decoration:underline;text-decoration-color:var(--ac);text-decoration-thickness:2px;text-underline-offset:4px}
 .fe{margin:0;padding:5px 0;font-size:16px}
 .fe.done{text-decoration:line-through;color:var(--mu)}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:14px 0 8px}
+.dsm{display:block;margin-top:2px;font-size:16px;font-weight:600}

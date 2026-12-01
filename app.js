@@ -1,5 +1,5 @@
 var KEY=document.body.dataset.key||"treinos-v1",S={lists:[],active:null},editing=false,openId=null,menuId=null,histId=null,lastG="",addMode=null,addMenu=false,addAt="",gmId=null,inList=false,addNew=false;
-var inSet=false,selDay=null,newDays=[],newName="";
+var inSet=false,dayOpen=false,selDay=null,newDays=[],newName="";
 function getTheme(){try{return localStorage.getItem(KEY+"-tema")||"auto"}catch(e){return "auto"}}
 function applyTheme(t){var r=document.documentElement;if(t==="light"||t==="dark")r.setAttribute("data-theme",t);else r.removeAttribute("data-theme")}
 function setTheme(t){try{localStorage.setItem(KEY+"-tema",t)}catch(e){}applyTheme(t)}
@@ -91,7 +91,7 @@ function stripHtml(sd,td){
 }
 function daysHtml(l){
   var ds=l.days||[];
-  return '<div class="pg dl">Dias da semana</div><div class="wk" role="group" aria-label="Dias da semana deste treino">'+DAB.map(function(n,i){return '<button class="wd'+(ds.indexOf(i)>=0?' on':'')+'" data-dy="'+i+'" aria-pressed="'+(ds.indexOf(i)>=0)+'" aria-label="'+DW[i]+'">'+n+'</button>'}).join("")+'</div>'
+  return '<div class="dh"><div><span class="pg">Dias da semana</span><span class="dsm">'+(ds.length?dayNames(ds):"Nenhum dia marcado")+'</span></div><button class="g" data-dt="1" aria-expanded="'+dayOpen+'">'+(dayOpen?"Fechar":"Alterar")+'</button></div>'+(dayOpen?'<div class="wk" role="group" aria-label="Dias da semana deste treino">'+DAB.map(function(n,i){return '<button class="wd'+(ds.indexOf(i)>=0?' on':'')+'" data-dy="'+i+'" aria-pressed="'+(ds.indexOf(i)>=0)+'" aria-label="'+DW[i]+'">'+n+'</button>'}).join("")+'</div>':'')
 }
 function homeHtml(){
   var td=new Date().getDay(),sd=selDay==null?td:selDay,hasDays=S.lists.some(function(l){return l.days&&l.days.length}),feat=[],
@@ -145,7 +145,7 @@ window.addEventListener("popstate",function(){inSet=false;inList=false;editing=f
 document.addEventListener("change",function(e){var t=e.target;if(t&&t.id==="ngs")addAt=t.value.toLowerCase();if(t&&t.id==="bkf"){if(t.files[0])importBackup(t.files[0]);t.value=""}});
 document.addEventListener("click",function(e){
   var b=e.target.closest("button");if(!b){if(menuId||gmId||addMenu){menuId=null;gmId=null;addMenu=false;render()}return}var l=cur();if(!b.dataset.mn)menuId=null;if(!b.dataset.gm)gmId=null;if(b.id!=="plus")addMenu=false;
-  if(b.dataset.open){S.active=b.dataset.open;inList=true;editing=false;lastG="";addMode=null;addMenu=false;addAt="";openId=null;histId=null;try{history.pushState({tr:1},"")}catch(x){}}
+  if(b.dataset.open){S.active=b.dataset.open;dayOpen=false;inList=true;editing=false;lastG="";addMode=null;addMenu=false;addAt="";openId=null;histId=null;try{history.pushState({tr:1},"")}catch(x){}}
   else if(b.id==="nt"){addNew=true;newName="";newDays=[selDay==null?new Date().getDay():selDay];render();var nl=document.getElementById("nl");if(nl)nl.focus();return}
   else if(b.dataset.nc){addNew=false;newName="";newDays=[];render();return}
   else if(b.id==="al"){return addList()}
@@ -178,6 +178,7 @@ document.addEventListener("click",function(e){
   else if(b.dataset.tab==="t"){if(inSet){if(history.state&&history.state.tr){history.back();return}inSet=false}}
   else if(b.dataset.th){setTheme(b.dataset.th)}
   else if(b.dataset.sd){selDay=+b.dataset.sd}
+  else if(b.dataset.dt){dayOpen=!dayOpen}
   else if(b.dataset.nd){var nlx=document.getElementById("nl");newName=nlx?nlx.value:"";var dd2=+b.dataset.nd,ix3=newDays.indexOf(dd2);if(ix3>=0)newDays.splice(ix3,1);else newDays.push(dd2);newDays.sort(function(x,y){return x-y})}
   else if(b.dataset.dy&&l){var dn=+b.dataset.dy,ds=l.days=Array.isArray(l.days)?l.days:[],ix2=ds.indexOf(dn);if(ix2>=0)ds.splice(ix2,1);else{ds.push(dn);ds.sort(function(x,y){return x-y})}}
   else return;
