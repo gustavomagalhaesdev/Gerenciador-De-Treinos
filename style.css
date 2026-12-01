@@ -69,8 +69,8 @@ select{display:block;width:100%;min-width:0;padding:12px;border:1px solid var(--
 .gh+li{border-top:0}
 ul>.gh:first-child{padding-top:4px}
 .fab{position:fixed;left:20px;right:20px;max-width:480px;margin:0 auto;bottom:calc(24px + env(safe-area-inset-bottom,0px));box-shadow:0 6px 20px rgba(0,0,0,.4);z-index:15}
-.fm{position:fixed;left:20px;right:20px;max-width:480px;margin:0 auto;bottom:calc(86px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;padding:8px;background:var(--card);border:1px solid var(--bd);border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.4);z-index:16}
-.fm .opt{flex:1;min-width:0;white-space:nowrap;background:transparent;color:var(--tx);border:1px solid var(--bd);min-height:44px;padding:8px 4px;font-size:14px}
+.fm{position:fixed;left:20px;right:20px;max-width:480px;margin:0 auto;bottom:calc(86px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;padding:8px;background:var(--card);border:1px solid var(--bd);border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.4);z-index:16}
+.fm .opt{flex:none;min-width:0;white-space:nowrap;background:transparent;color:var(--tx);border:1px solid var(--bd);min-height:44px;padding:8px 4px;font-size:14px}
 #nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px);z-index:20}
 #nav[hidden]{display:none}
 #nav button{flex:1;background:transparent;color:var(--mu);border-radius:0;min-height:60px;font-size:15px;font-weight:600}
@@ -131,3 +131,9 @@ ul>.gh:first-child{padding-top:4px}
 .chv.up{transform:rotate(180deg)}
 .prl{margin-top:10px}
 .prw{display:block;width:100%;text-align:left;background:transparent;color:var(--tx);border:0;border-top:1px solid var(--bd);border-radius:0;padding:12px 0;font-weight:500}
+.lib{margin-top:8px}
+.lxr{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;color:var(--tx);border:0;border-top:1px solid var(--bd);border-radius:0;padding:10px 4px;font-size:16px;font-weight:500;min-height:48px}
+.lxr i{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--mu);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:13px;color:var(--on)}
+.lxr.on i{background:var(--ac);border-color:var(--ac)}
+.lxr span{min-width:0;word-break:break-word}
+.lxr small{display:block;margin-top:2px;font-size:12px;font-weight:400;color:var(--mu)}
