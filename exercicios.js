@@ -51,5 +51,11 @@ var EXLIB={
 ],
 "Trapézio":[
 "Encolhimento com Barra","Encolhimento Halteres","Encolhimento Máquina","Encolhimento na Smith","Remada Alta"
+],
+"Complementares":[
+"Aquecimento","Alongamento","Mobilidade de Quadril","Mobilidade de Ombro",
+"Rotação Externa de Ombro","Rotação Interna de Ombro","Hiperextensão Lombar","Cadeira Adutora",
+"Flexão de Pescoço","Extensão de Pescoço","Tibial Anterior",
+"Esteira","Bicicleta Ergométrica","Elíptico","Escada","Pular Corda"
 ]
 };
