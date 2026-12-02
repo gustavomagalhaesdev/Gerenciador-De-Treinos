@@ -146,3 +146,15 @@ ul>.gh:first-child{padding-top:4px}
 .sc{height:44px;padding:0;border-radius:10px;background:transparent;border:1px solid var(--bd);color:var(--mu);font-size:18px}
 .sc[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:var(--on)}
 .sgp .addd{min-height:44px;font-size:14px}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.x:disabled{opacity:.25;cursor:default}
+.orw{display:flex;align-items:center;gap:4px;padding:2px 0;border-top:1px solid var(--bd)}
+.ot2{flex:1;min-width:0;font-size:16px;font-weight:500;word-break:break-word}
+.ogh{display:flex;align-items:center;gap:4px;margin-bottom:4px}
+.ogh .h{flex:1;min-width:0}
+.fm{position:static;max-width:none;margin:10px 0 0;box-shadow:none}
+.fh{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.fh .fl{margin:0}
+.fh .x{margin:-8px -10px -8px 0}
+.ft .mn{margin:4px 0 8px}
