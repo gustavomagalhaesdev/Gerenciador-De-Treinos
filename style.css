@@ -137,3 +137,12 @@ ul>.gh:first-child{padding-top:4px}
 .lxr.on i{background:var(--ac);border-color:var(--ac)}
 .lxr span{min-width:0;word-break:break-word}
 .lxr small{display:block;margin-top:2px;font-size:12px;font-weight:400;color:var(--mu)}
+.sgp{padding-left:0}
+.sg{display:grid;grid-template-columns:32px 1fr 60px 54px 44px;gap:6px;align-items:center;margin-top:8px}
+.sh{font-size:11px;font-weight:600;color:var(--mu);text-align:center;margin-top:4px}
+.sp{font-size:13px;color:var(--mu);text-align:center;min-width:0}
+.sn{height:36px;padding:0;border-radius:8px;background:var(--bd);color:var(--tx);font-size:15px}
+.pr .si{width:100%;padding:10px 2px;text-align:center;font-size:16px;font-weight:600;border-radius:10px}
+.sc{height:44px;padding:0;border-radius:10px;background:transparent;border:1px solid var(--bd);color:var(--mu);font-size:18px}
+.sc[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:var(--on)}
+.sgp .addd{min-height:44px;font-size:14px}
