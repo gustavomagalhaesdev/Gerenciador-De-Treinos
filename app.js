@@ -29,7 +29,7 @@
 "#nav button.nb.on .nl{color:var(--acc,#ff7a2e);opacity:1;font-weight:600}"
 ].join("");var s=document.createElement("style");s.textContent=c;document.head.appendChild(s)})();
 var KEY=document.body.dataset.key||"treinos-v1",S={lists:[],active:null},editing=false,openId=null,menuId=null,histId=null,lastG="",addMode=null,addMenu=false,addAt="",gmId=null,inList=false,addNew=false;
-var inSet=false,inIni=false,ordOn=false,ordMode="x",cardMenu=null,grpSel=[],expanded={},odr=null,progOpen=false,libSel=[],exTxt="",dayOpen=false,selDay=null,newDays=[],newName="";
+var inSet=false,inIni=false,repId=null,ordOn=false,ordMode="x",cardMenu=null,grpSel=[],expanded={},odr=null,progOpen=false,libSel=[],exTxt="",dayOpen=false,selDay=null,newDays=[],newName="";
 function getTheme(){try{return localStorage.getItem(KEY+"-tema")||"auto"}catch(e){return "auto"}}
 function applyTheme(t){var r=document.documentElement;if(t==="light"||t==="dark")r.setAttribute("data-theme",t);else r.removeAttribute("data-theme")}
 function setTheme(t){try{localStorage.setItem(KEY+"-tema",t)}catch(e){}applyTheme(t)}
@@ -131,7 +131,7 @@ function panel(i){
   return '<div class="pr sgp">'+(ss.length?'<div class="sg sh"><span>SÉRIE</span><span>ANTERIOR</span><span>KG</span><span>REPS</span><span>✓</span></div>':cpBtn(i))+rows+'<button class="addd" style="margin-top:10px" data-sa="'+i.id+'">+ Adicionar série</button>'+'</div>'
 }
 function render(){render0();renderHs()}
-function liHtml(i){var col=isCollapsed(i);return '<li data-id="'+i.id+'" data-g="'+esc(gk(i))+'" class="'+(i.done?'done':'')+(col?' col':'')+'"><button class="t tgl" data-tg="'+i.id+'" aria-expanded="'+!col+'"><span class="nm">'+esc(i.text)+'</span>'+sum(i)+'</button><button class="x" data-mn="'+i.id+'" aria-label="Mais opções">⋯</button>'+(menuId===i.id?'<div class="mn"><button class="opt" data-om="x">↕ Reordenar exercícios</button><button class="del" data-rm="'+i.id+'">🗑 Excluir</button></div>':'')+(col?'':panel(i))+'</li>'}
+function liHtml(i){var col=isCollapsed(i);return '<li data-id="'+i.id+'" data-g="'+esc(gk(i))+'" class="'+(i.done?'done':'')+(col?' col':'')+'"><button class="t tgl" data-tg="'+i.id+'" aria-expanded="'+!col+'"><span class="nm">'+esc(i.text)+'</span>'+sum(i)+'</button><button class="x" data-mn="'+i.id+'" aria-label="Mais opções">⋯</button>'+(menuId===i.id?'<div class="mn"><button class="opt" data-om="x">↕ Reordenar exercícios</button><button class="opt" data-rp="'+i.id+'">⇄ Substituir exercício</button><button class="del" data-rm="'+i.id+'">🗑 Excluir</button></div>':'')+(col?'':panel(i))+'</li>'}
 function norm(t){return String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
 function libBase(g){var k=String(g||"").toLowerCase(),r=[];if(typeof EXLIB!=="undefined")Object.keys(EXLIB).forEach(function(x){if(x.toLowerCase()===k)r=EXLIB[x]});return r}
 function libPers(g){return (S.lib&&S.lib[String(g||"").toLowerCase()])||[]}
@@ -154,7 +154,8 @@ function chipsHtml(l){
   return '<div class="chips" role="group" aria-label="Filtrar por grupo muscular">'+['*'].concat(names).map(function(g){var on=g==="*"?!addAt:g.toLowerCase()===addAt;return '<button class="chip'+(on?' on':'')+'" data-fg="'+esc(g)+'" aria-pressed="'+on+'">'+(g==="*"?"Todos":esc(g))+'</button>'}).join("")+'</div>'
 }
 function libHtml(l){
-  return '<div class="row" style="margin-top:8px"><input id="bq" type="search" placeholder="Pesquisar exercício" maxlength="40" autocomplete="off" value="'+esc(exTxt)+'"><button class="g" data-ac="1" aria-label="Fechar">✕</button></div>'+chipsHtml(l)+'<div class="lib" id="lxl">'+libRows(l,chipGroup(l))+'</div>'+(libSel.length?'<button class="btn fab" data-lok="1">Adicionar '+libSel.length+(libSel.length>1?' exercícios':' exercício')+'</button>':'')
+  var rp=repId&&l.items.find(function(x){return x.id===repId});
+  return (rp?'<p class="pg ps" style="margin-top:8px">Substituir “'+esc(rp.text)+'” por:</p>':'')+'<div class="row" style="margin-top:8px"><input id="bq" type="search" placeholder="Pesquisar exercício" maxlength="40" autocomplete="off" value="'+esc(exTxt)+'"><button class="g" data-ac="1" aria-label="Fechar">✕</button></div>'+chipsHtml(l)+'<div class="lib" id="lxl">'+libRows(l,chipGroup(l))+'</div>'+(libSel.length?(repId?'<button class="btn fab" data-lrp="1">Substituir exercício</button>':'<button class="btn fab" data-lok="1">Adicionar '+libSel.length+(libSel.length>1?' exercícios':' exercício')+'</button>'):'')
 }
 function exForm(l){return '<div class="af">'+libHtml(l)+'</div>'}
 function grpHtml(l){
@@ -253,7 +254,7 @@ function render0(){
 function addList(){var i=document.getElementById("nl"),n=i?i.value.trim():"";if(!n)return;if(!newDays.length){alert("Selecione pelo menos um dia da semana.");return}var l={id:uid(),name:n,items:[],days:newDays.slice()};S.lists.push(l);S.active=l.id;if(newDays.indexOf(selDay==null?new Date().getDay():selDay)<0)selDay=newDays[0];newDays=[];newName="";addNew=false;lastG="";addMode=null;addMenu=false;addAt="";gmId=null;save();render()}
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&histId){histId=null;render()}});
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&rollWeek())render()});
-window.addEventListener("popstate",function(){var st=history.state;expanded={};inSet=!!(st&&st.t==="c");inIni=!!(st&&st.t==="i");ordOn=false;inList=false;editing=false;menuId=null;gmId=null;addMode=null;addMenu=false;addAt="";openId=null;histId=null;render()});
+window.addEventListener("popstate",function(){var st=history.state;expanded={};repId=null;inSet=!!(st&&st.t==="c");inIni=!!(st&&st.t==="i");ordOn=false;inList=false;editing=false;menuId=null;gmId=null;addMode=null;addMenu=false;addAt="";openId=null;histId=null;render()});
 function odSib(el){return [].slice.call(el.parentNode.children).filter(function(c){return c!==el&&c.dataset&&c.dataset.od&&c.dataset.od.charAt(0)===el.dataset.od.charAt(0)})}
 document.addEventListener("pointerdown",function(e){var el=e.target.closest&&e.target.closest("#hs [data-od]");if(!el)return;var d={el:el,id:e.pointerId,x0:e.clientX,y0:e.clientY,on:false,to:0};d.tm=setTimeout(function(){if(odr!==d)return;d.on=true;el.classList.add("dragx");document.body.classList.add("dragging");try{el.setPointerCapture(d.id)}catch(x){}},250);odr=d});
 document.addEventListener("pointermove",function(e){var d=odr;if(!d)return;if(!d.on){if(Math.abs(e.clientX-d.x0)>8||Math.abs(e.clientY-d.y0)>8){clearTimeout(d.tm);odr=null}return}
@@ -275,13 +276,15 @@ document.addEventListener("click",function(e){
   else if(b.id==="al"){return addList()}
   else if(b.dataset.home){if(history.state&&history.state.tr){history.back();return}expanded={};inList=false;editing=false;addMode=null;addMenu=false;addAt="";openId=null;histId=null}
   else if(b.id==="plus"){addMenu=!addMenu;render();return}
-  else if(b.dataset.am){addMenu=false;libSel=[];exTxt="";addMode=b.dataset.am;addAt="";grpSel=[];render();window.scrollTo(0,0);return}
-  else if(b.dataset.ac){addMode=null;libSel=[];grpSel=[];exTxt="";render();return}
+  else if(b.dataset.am){addMenu=false;libSel=[];exTxt="";addMode=b.dataset.am;repId=null;addAt="";grpSel=[];render();window.scrollTo(0,0);return}
+  else if(b.dataset.ac){addMode=null;repId=null;libSel=[];grpSel=[];exTxt="";render();return}
   else if(b.dataset.gx){var gx=grpSel.indexOf(b.dataset.gx);if(gx>=0)grpSel.splice(gx,1);else grpSel.push(b.dataset.gx)}
   else if(b.dataset.gok&&l){var gl=gruposLista();grpSel.slice().sort(function(a,c){return gl.indexOf(a)-gl.indexOf(c)}).forEach(function(g){ensureGroup(l,g)});grpSel=[];addMode=null}
   else if(b.dataset.fg){addAt=b.dataset.fg==="*"?"":b.dataset.fg.toLowerCase()}
   else if(b.dataset.gm){gmId=gmId===b.dataset.gm?null:b.dataset.gm;render();return}
   else if(b.dataset.gd&&l){var k2=b.dataset.gd,gs2=gsync(l),f3=gs2.find(function(x){return x.toLowerCase()===k2}),its2=l.items.filter(function(x){return gk(x)===k2});if(!f3){render();return}if(!confirm(its2.length?'Excluir o grupo "'+f3+'" e apagar '+(its2.length>1?'os '+its2.length+' exercícios':'o exercício')+' dele, com o histórico de cargas? Isso não pode ser desfeito.':'Excluir o grupo "'+f3+'"?')){render();return}l.groups=l.groups.filter(function(x){return x.toLowerCase()!==k2});l.items=l.items.filter(function(x){return gk(x)!==k2});if(addAt===k2){addMode=null;addAt=""}}
+  else if(b.dataset.rp&&l){var rit0=l.items.find(function(x){return x.id===b.dataset.rp});if(!rit0){render();return}repId=rit0.id;menuId=null;addMenu=false;libSel=[];exTxt="";grpSel=[];addMode="e";addAt=gk(rit0);render();window.scrollTo(0,0);return}
+  else if(b.dataset.lrp&&l){var rit=l.items.find(function(x){return x.id===repId}),rk=libSel[0];if(rit&&rk){var rn=rk.slice(rk.indexOf("|")+1),had=(rit.sets&&rit.sets.length)||(rit.hist&&rit.hist.length);if(had&&!confirm('Substituir "'+rit.text+'" por "'+rn+'"? As séries e o histórico de cargas do exercício antigo serão apagados.')){render();return}rit.text=rn;rit.sets=[];rit.hist=[];rit.done=false;delete expanded[rit.id]}repId=null;libSel=[];exTxt="";addMode=null;addAt=""}
   else if(b.dataset.rm&&l){l.items=l.items.filter(function(x){return x.id!==b.dataset.rm})}
   else if(b.dataset.mn&&l){if(openId===b.dataset.mn){openId=null;menuId=null}else{menuId=menuId===b.dataset.mn?null:b.dataset.mn}}
   else if(b.dataset.bk){histId=null}
@@ -300,7 +303,7 @@ document.addEventListener("click",function(e){
   else if(b.dataset.bi){var bf=document.getElementById("bkf");if(bf)bf.click();return}
   else if(b.dataset.tab){if(tabTo(b.dataset.tab))return}
   else if(b.dataset.po){progOpen=!progOpen}
-  else if(b.dataset.lx){var lx=libSel.indexOf(b.dataset.lx);if(lx>=0)libSel.splice(lx,1);else libSel.push(b.dataset.lx)}
+  else if(b.dataset.lx){var lx=libSel.indexOf(b.dataset.lx);if(repId){libSel=lx>=0?[]:[b.dataset.lx]}else if(lx>=0)libSel.splice(lx,1);else libSel.push(b.dataset.lx)}
   else if(b.dataset.lok&&l){libSel.forEach(function(k){var ix=k.indexOf("|"),g=k.slice(0,ix),n=k.slice(ix+1);place(l,{id:uid(),text:n,done:false,g:ensureGroup(l,g)})});libSel=[];exTxt="";addMode=null;addMenu=false}
   else if(b.dataset.px){var q3=b.dataset.px.split(":");S.active=q3[0];histId=q3[1]}
   else if(b.dataset.th){setTheme(b.dataset.th)}
@@ -311,7 +314,7 @@ document.addEventListener("click",function(e){
   else return;
   save();render();
 });
-document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="nl")addList();if(e.key==="Escape"&&e.target.id==="nl"){addNew=false;render()}if(e.key==="Escape"&&e.target.id==="bq"){addMode=null;render()}});
+document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="nl")addList();if(e.key==="Escape"&&e.target.id==="nl"){addNew=false;render()}if(e.key==="Escape"&&e.target.id==="bq"){addMode=null;repId=null;render()}});
 function fdate(iso){var d=new Date(iso);return pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear()}
 function bmsg(t){var m=document.getElementById("bkm");if(m)m.textContent=t}
 function exportBackup(){
