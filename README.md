@@ -2,7 +2,7 @@
 
 App web simples para organizar treinos de academia: monte listas por treino, marque os exercícios feitos e acompanhe a evolução de carga semana a semana.
 
-🔗 **Acesse:** https://gustavomagalhaesdev.github.io/Gerenciador-De-Treinos/
+🔗 **Acesse:** https://gerentetreino.netlify.app/
 
 ## Funcionalidades
 

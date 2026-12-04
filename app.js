@@ -1,7 +1,7 @@
 (function(){var c=[
-".hm2{display:flex;gap:12px;align-items:flex-start}",
-".rail{display:flex;flex-direction:column;gap:8px;width:52px;flex:none;position:sticky;top:12px}",
-".rd{height:68px;border:0;border-radius:14px;background:rgba(128,128,128,.14);color:inherit;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;cursor:pointer}",
+".hm2{display:flex;gap:12px;align-items:stretch}",
+".rail{display:flex;flex-direction:column;gap:8px;width:52px;flex:none}",
+".rd{flex:1 1 0;min-height:56px;border:0;border-radius:14px;background:rgba(128,128,128,.14);color:inherit;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;cursor:pointer}",
 ".rd span{font-size:12px;font-weight:500;opacity:.65}",
 ".rd b{font-size:18px;font-weight:600;opacity:.8}",
 ".rd i{width:6px;height:6px;border-radius:50%;background:transparent}",
@@ -12,6 +12,9 @@
 ".rd.sel span,.rd.sel b{opacity:1}",
 ".rd.sel i.h{background:#141414}",
 ".hcol{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}",
+".hcol>.ft:only-child{flex:1;display:flex;flex-direction:column}",
+".hcol>.ft:only-child .fx{flex:1}",
+".hbelow{margin-top:18px;display:flex;flex-direction:column;gap:12px}",
 ".tbar{display:flex;gap:10px;margin-bottom:18px}",
 ".tbar button{height:52px;border:0;border-radius:16px;background:rgba(128,128,128,.14);color:inherit;font:inherit;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}",
 ".tbar .tadd{flex:1}",
@@ -215,7 +218,7 @@ function daysHtml(l){
   return '<div class="dh"><div><span class="pg">Dias da semana</span><span class="dsm">'+(ds.length?dayFull(ds):"Nenhum dia marcado")+'</span></div><button class="g" data-dt="1" aria-expanded="'+dayOpen+'">'+(dayOpen?"Fechar":"Alterar")+'</button></div>'+(dayOpen?'<div class="wk" role="group" aria-label="Dias da semana deste treino">'+ORD.map(function(i){var n=DAB[i];return '<button class="wd'+(ds.indexOf(i)>=0?' on':'')+'" data-dy="'+i+'" aria-pressed="'+(ds.indexOf(i)>=0)+'" aria-label="'+DW[i]+'">'+n+'</button>'}).join("")+'</div>':'')
 }
 function homeHtml(){
-  var td=new Date().getDay(),sd=selDay==null?td:selDay,hasDays=S.lists.some(function(l){return l.days&&l.days.length}),feat=[],c='';
+  var td=new Date().getDay(),sd=selDay==null?td:selDay,hasDays=S.lists.some(function(l){return l.days&&l.days.length}),feat=[],c='',r='';
   if(S.lists.length){
     if(hasDays){
       feat=S.lists.filter(function(l){return l.days&&l.days.indexOf(sd)>=0});
@@ -224,15 +227,14 @@ function homeHtml(){
       else c+='<div class="card"><div class="h ct">Dia de descanso</div><p class="pg ps">Nenhum treino marcado para '+(sd===td?"hoje":DW[sd].toLowerCase())+'. Use “Novo treino” para criar um.</p></div>'
     }else{
       var f=nextList();feat=[f];c+=featHtml(f,"Próximo treino");
-      c+='<p class="pg ps">Abra um treino e marque os dias da semana para ele aparecer no dia certo.</p>'
+      r+='<p class="pg ps">Abra um treino e marque os dias da semana para ele aparecer no dia certo.</p>'
     }
   }
   var rest=hasDays?S.lists.filter(function(l){return !(l.days&&l.days.length)}):S.lists.filter(function(l){return feat.indexOf(l)<0});
-  if(rest.length)c+='<div class="mu sl">'+(hasDays?"Sem dia marcado":"Seus treinos")+'</div><div class="cards">'+rest.map(cardHtml).join("")+'</div>';
+  if(rest.length)r+='<div class="mu sl">'+(hasDays?"Sem dia marcado":"Seus treinos")+'</div><div class="cards">'+rest.map(cardHtml).join("")+'</div>';
   if(!S.lists.length)c+='<div class="em">Nenhum treino ainda. Toque em “Novo treino” para criar o primeiro, como “A | Push” ou “Costas”.</div>';
-  return '<h1 class="h pt">Treinos</h1>'+topBarHtml()+(S.lists.length?'<div class="hm2">'+railHtml(sd,td)+'<div class="hcol">'+c+'</div></div>':c)
+  return '<h1 class="h pt">Treinos</h1>'+topBarHtml()+(S.lists.length?'<div class="hm2">'+railHtml(sd,td)+'<div class="hcol">'+c+'</div></div>'+(r?'<div class="hbelow">'+r+'</div>':''):c)
 }
-function iniHtml(){return '<h1 class="h pt">Início</h1>'}
 function render0(){
   var hm=document.getElementById("home"),v=document.getElementById("view"),nv=document.getElementById("nav"),l=cur();
   if(inList&&!l)inList=false;
