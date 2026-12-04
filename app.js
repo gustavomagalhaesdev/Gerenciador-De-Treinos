@@ -1,3 +1,23 @@
+(function(){var c=[
+".hm2{display:flex;gap:12px;align-items:flex-start}",
+".rail{display:flex;flex-direction:column;gap:8px;width:52px;flex:none;position:sticky;top:12px}",
+".rd{height:68px;border:0;border-radius:14px;background:rgba(128,128,128,.14);color:inherit;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;cursor:pointer}",
+".rd span{font-size:12px;font-weight:500;opacity:.65}",
+".rd b{font-size:18px;font-weight:600;opacity:.8}",
+".rd i{width:6px;height:6px;border-radius:50%;background:transparent}",
+".rd i.h{background:var(--acc,#ff7a2e)}",
+".rd.td{box-shadow:inset 0 0 0 1.5px var(--acc,#ff7a2e)}",
+".rd.td span,.rd.td b{opacity:1}",
+".rd.sel{background:var(--acc,#ff7a2e);color:#141414}",
+".rd.sel span,.rd.sel b{opacity:1}",
+".rd.sel i.h{background:#141414}",
+".hcol{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}",
+".tbar{display:flex;gap:10px;margin-bottom:18px}",
+".tbar button{height:52px;border:0;border-radius:16px;background:rgba(128,128,128,.14);color:inherit;font:inherit;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}",
+".tbar .tadd{flex:1}",
+".tbar .tadd b{color:var(--acc,#ff7a2e);font-size:20px;font-weight:500;line-height:1}",
+".tbar .tsr{width:112px;flex:none;opacity:.55;cursor:default}"
+].join("");var s=document.createElement("style");s.textContent=c;document.head.appendChild(s)})();
 var KEY=document.body.dataset.key||"treinos-v1",S={lists:[],active:null},editing=false,openId=null,menuId=null,histId=null,lastG="",addMode=null,addMenu=false,addAt="",gmId=null,inList=false,addNew=false;
 var inSet=false,ordOn=false,ordMode="x",cardMenu=null,grpSel=[],expanded={},odr=null,progOpen=false,libSel=[],exTxt="",dayOpen=false,selDay=null,newDays=[],newName="";
 function getTheme(){try{return localStorage.getItem(KEY+"-tema")||"auto"}catch(e){return "auto"}}
@@ -165,40 +185,41 @@ function cardHtml(l){
 }
 var DL=["D","S","T","Q","Q","S","S"],DAB=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
 var DFULL=["Domingo","Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado"];
-function dayFull(a){return a.map(function(i){return DFULL[i]}).join(" · ")}
-function dayNames(a){return a.map(function(i){return DAB[i]}).join(" · ")}
-function stripHtml(sd,td){
-  var n=new Date(),st=new Date(n.getFullYear(),n.getMonth(),n.getDate()-n.getDay()),h='<div class="wk hw" role="group" aria-label="Dias da semana">';
-  for(var i=0;i<7;i++){var d=new Date(st.getFullYear(),st.getMonth(),st.getDate()+i),has=S.lists.some(function(l){return l.days&&l.days.indexOf(i)>=0});
-    h+='<button class="ws'+(i===td?' td':'')+(i===sd?' sel':'')+'" data-sd="'+i+'" aria-pressed="'+(i===sd)+'" aria-label="'+DW[i]+', dia '+d.getDate()+'"><span>'+DL[i]+'</span><b>'+d.getDate()+'</b><i class="dd'+(has?' h':'')+'"></i></button>'}
+function dayFull(a){return dsort(a).map(function(i){return DFULL[i]}).join(" · ")}
+function dayNames(a){return dsort(a).map(function(i){return DAB[i]}).join(" · ")}
+var ORD=[1,2,3,4,5,6,0];
+function dsort(a){return a.slice().sort(function(x,y){return ORD.indexOf(x)-ORD.indexOf(y)})}
+function railHtml(sd,td){
+  var n=new Date(),st=new Date(n.getFullYear(),n.getMonth(),n.getDate()-((n.getDay()+6)%7)),h='<div class="rail" role="group" aria-label="Dias da semana">';
+  ORD.forEach(function(i,k){var d=new Date(st.getFullYear(),st.getMonth(),st.getDate()+k),has=S.lists.some(function(l){return l.days&&l.days.indexOf(i)>=0});
+    h+='<button class="rd'+(i===td?' td':'')+(i===sd?' sel':'')+'" data-sd="'+i+'" aria-pressed="'+(i===sd)+'" aria-label="'+DW[i]+', dia '+d.getDate()+(i===td?', hoje':'')+'"><span>'+DL[i]+'</span><b>'+d.getDate()+'</b><i'+(has?' class="h"':'')+'></i></button>'});
   return h+'</div>'
+}
+function topBarHtml(){
+  if(addNew)return '<div class="card" style="margin-bottom:14px"><div class="row"><input id="nl" placeholder="Nome do treino (ex: A | Push)" maxlength="40" autocomplete="off" value="'+esc(newName)+'"><button class="g" data-nc="1" aria-label="Cancelar">✕</button></div><div class="pg dl">Dias da semana</div><div class="wk" role="group" aria-label="Dias da semana do novo treino">'+ORD.map(function(i){var n=DAB[i];return '<button class="wd'+(newDays.indexOf(i)>=0?' on':'')+'" data-nd="'+i+'" aria-pressed="'+(newDays.indexOf(i)>=0)+'" aria-label="'+DW[i]+'">'+n+'</button>'}).join("")+'</div><button id="al" class="btn bw">Criar treino</button></div>';
+  return '<div class="tbar"><button id="nt" class="tadd"><b>+</b>Novo treino</button><button class="tsr" disabled aria-label="Buscar (em breve)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Buscar</button></div>'
 }
 function daysHtml(l){
   var ds=l.days||[];
-  return '<div class="dh"><div><span class="pg">Dias da semana</span><span class="dsm">'+(ds.length?dayFull(ds):"Nenhum dia marcado")+'</span></div><button class="g" data-dt="1" aria-expanded="'+dayOpen+'">'+(dayOpen?"Fechar":"Alterar")+'</button></div>'+(dayOpen?'<div class="wk" role="group" aria-label="Dias da semana deste treino">'+DAB.map(function(n,i){return '<button class="wd'+(ds.indexOf(i)>=0?' on':'')+'" data-dy="'+i+'" aria-pressed="'+(ds.indexOf(i)>=0)+'" aria-label="'+DW[i]+'">'+n+'</button>'}).join("")+'</div>':'')
+  return '<div class="dh"><div><span class="pg">Dias da semana</span><span class="dsm">'+(ds.length?dayFull(ds):"Nenhum dia marcado")+'</span></div><button class="g" data-dt="1" aria-expanded="'+dayOpen+'">'+(dayOpen?"Fechar":"Alterar")+'</button></div>'+(dayOpen?'<div class="wk" role="group" aria-label="Dias da semana deste treino">'+ORD.map(function(i){var n=DAB[i];return '<button class="wd'+(ds.indexOf(i)>=0?' on':'')+'" data-dy="'+i+'" aria-pressed="'+(ds.indexOf(i)>=0)+'" aria-label="'+DW[i]+'">'+n+'</button>'}).join("")+'</div>':'')
 }
 function homeHtml(){
-  var td=new Date().getDay(),sd=selDay==null?td:selDay,hasDays=S.lists.some(function(l){return l.days&&l.days.length}),feat=[],
-  h='<div class="mu dt">'+(hasDays?dateLabel(sd):todayLabel())+'</div><h1 class="h pt">'+(hasDays?(sd===td?"Hoje":DW[sd]):"Treinos")+'</h1>';
+  var td=new Date().getDay(),sd=selDay==null?td:selDay,hasDays=S.lists.some(function(l){return l.days&&l.days.length}),feat=[],c='';
   if(S.lists.length){
-    h+=stripHtml(sd,td);
     if(hasDays){
       feat=S.lists.filter(function(l){return l.days&&l.days.indexOf(sd)>=0});
       var lab=sd===td?"Treino de hoje":"Treino de "+DW[sd].toLowerCase();
-      if(feat.length)h+=feat.map(function(l){return featHtml(l,lab)}).join("")+'<p class="pg ps">Toque em outro dia para ver o treino dele.</p>';
-      else h+='<div class="card"><div class="h ct">Dia de descanso</div><p class="pg ps">Nenhum treino marcado para '+(sd===td?"hoje":DW[sd].toLowerCase())+'. Use “Cadastrar treino” para criar um.</p></div>'
+      if(feat.length)c+=feat.map(function(l){return featHtml(l,lab)}).join("");
+      else c+='<div class="card"><div class="h ct">Dia de descanso</div><p class="pg ps">Nenhum treino marcado para '+(sd===td?"hoje":DW[sd].toLowerCase())+'. Use “Novo treino” para criar um.</p></div>'
     }else{
-      var f=nextList();feat=[f];h+=featHtml(f,"Próximo treino");
-      h+='<p class="pg ps">Abra um treino e marque os dias da semana para ele aparecer no dia certo.</p>'
+      var f=nextList();feat=[f];c+=featHtml(f,"Próximo treino");
+      c+='<p class="pg ps">Abra um treino e marque os dias da semana para ele aparecer no dia certo.</p>'
     }
   }
   var rest=hasDays?S.lists.filter(function(l){return !(l.days&&l.days.length)}):S.lists.filter(function(l){return feat.indexOf(l)<0});
-  if(rest.length)h+='<div class="mu sl">'+(hasDays?"Sem dia marcado":"Seus treinos")+'</div><div class="cards">'+rest.map(cardHtml).join("")+'</div>';
-  h+=addNew
-    ?'<div class="card" style="margin-top:14px"><div class="row"><input id="nl" placeholder="Nome do treino (ex: A | Push)" maxlength="40" autocomplete="off" value="'+esc(newName)+'"><button class="g" data-nc="1" aria-label="Cancelar">✕</button></div><div class="pg dl">Dias da semana</div><div class="wk" role="group" aria-label="Dias da semana do novo treino">'+DAB.map(function(n,i){return '<button class="wd'+(newDays.indexOf(i)>=0?' on':'')+'" data-nd="'+i+'" aria-pressed="'+(newDays.indexOf(i)>=0)+'" aria-label="'+DW[i]+'">'+n+'</button>'}).join("")+'</div><button id="al" class="btn bw">Criar treino</button></div>'
-    :'<button id="nt" class="addd">+ Cadastrar treino</button>';
-  if(!S.lists.length)h+='<div class="em">Nenhum treino ainda. Toque em “Cadastrar treino” para criar o primeiro, como “A | Push” ou “Costas”.</div>';
-  return h
+  if(rest.length)c+='<div class="mu sl">'+(hasDays?"Sem dia marcado":"Seus treinos")+'</div><div class="cards">'+rest.map(cardHtml).join("")+'</div>';
+  if(!S.lists.length)c+='<div class="em">Nenhum treino ainda. Toque em “Novo treino” para criar o primeiro, como “A | Push” ou “Costas”.</div>';
+  return '<h1 class="h pt">Treinos</h1>'+topBarHtml()+(S.lists.length?'<div class="hm2">'+railHtml(sd,td)+'<div class="hcol">'+c+'</div></div>':c)
 }
 function render0(){
   var hm=document.getElementById("home"),v=document.getElementById("view"),nv=document.getElementById("nav"),l=cur();
