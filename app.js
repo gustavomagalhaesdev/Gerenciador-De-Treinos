@@ -80,7 +80,7 @@ function renderHs(){
   o.hidden=false;document.body.style.overflow="hidden";o.innerHTML=h+'</div>'
 }
 function isOk(s){return s.ok!==false}
-function isCollapsed(i){var m=expanded[i.id];if(m===true)return false;if(m===false)return true;return !!i.done&&(i.sets||[]).length>0}
+function isCollapsed(i){return expanded[i.id]!==true}
 function sum(i){var ss=i.sets||[],ok=ss.filter(isOk).length;return '<small class="sm">'+(ss.length?(i.done?'✓ ':'')+ok+'/'+ss.length+(ss.length>1?' séries':' série'):"Sem séries ainda")+'</small>'}
 function lastHist(i){return (i.hist||[]).slice().sort(function(a,b){return a.w<b.w?-1:1}).pop()}
 function cpBtn(i){var h=lastHist(i);return h&&h.sets&&h.sets.length?'<button class="g cpb" data-cp="'+i.id+'">Copiar da última semana ('+wlabel(h.w)+')</button>':''}
@@ -207,7 +207,7 @@ function render0(){
   hm.hidden=inList;v.hidden=!inList;nv.hidden=inList;
   if(!inList){nv.innerHTML=navHtml();hm.innerHTML=homeHtml();v.innerHTML="";return}
   var d=nfeitos(l),n=l.items.length;
-  v.innerHTML='<button class="bk" data-home="1">← Treinos</button><div class="lh"><h1 class="h pt lt">'+esc(l.name)+'</h1><span class="pg">'+d+'/'+n+' feitos</span></div>'+barHtml(d,n)+daysHtml(l)
+  v.innerHTML='<button class="bk" data-home="1">← Treinos</button><div class="lh"><h1 class="h pt lt">'+esc(l.name)+'</h1><span class="pg">'+d+'/'+n+' feitos</span></div>'+barHtml(d,n)+(addMode?'':daysHtml(l))
    +topHtml(l)
    +(addMode?'':'<ul>'+listHtml(l)+'</ul>'+(l.items.some(function(x){return x.sets&&x.sets.length})?'<p class="pg ps" style="font-size:12px;margin-top:10px">Toque no número da série para removê-la.</p>':''))
    +fabHtml()
@@ -217,7 +217,7 @@ function render0(){
 function addList(){var i=document.getElementById("nl"),n=i?i.value.trim():"";if(!n)return;if(!newDays.length){alert("Selecione pelo menos um dia da semana.");return}var l={id:uid(),name:n,items:[],days:newDays.slice()};S.lists.push(l);S.active=l.id;if(newDays.indexOf(selDay==null?new Date().getDay():selDay)<0)selDay=newDays[0];newDays=[];newName="";addNew=false;lastG="";addMode=null;addMenu=false;addAt="";gmId=null;save();render()}
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&histId){histId=null;render()}});
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&rollWeek())render()});
-window.addEventListener("popstate",function(){inSet=false;ordOn=false;inList=false;editing=false;menuId=null;gmId=null;addMode=null;addMenu=false;addAt="";openId=null;histId=null;render()});
+window.addEventListener("popstate",function(){expanded={};inSet=false;ordOn=false;inList=false;editing=false;menuId=null;gmId=null;addMode=null;addMenu=false;addAt="";openId=null;histId=null;render()});
 function odSib(el){return [].slice.call(el.parentNode.children).filter(function(c){return c!==el&&c.dataset&&c.dataset.od&&c.dataset.od.charAt(0)===el.dataset.od.charAt(0)})}
 document.addEventListener("pointerdown",function(e){var el=e.target.closest&&e.target.closest("#hs [data-od]");if(!el)return;var d={el:el,id:e.pointerId,x0:e.clientX,y0:e.clientY,on:false,to:0};d.tm=setTimeout(function(){if(odr!==d)return;d.on=true;el.classList.add("dragx");document.body.classList.add("dragging");try{el.setPointerCapture(d.id)}catch(x){}},250);odr=d});
 document.addEventListener("pointermove",function(e){var d=odr;if(!d)return;if(!d.on){if(Math.abs(e.clientX-d.x0)>8||Math.abs(e.clientY-d.y0)>8){clearTimeout(d.tm);odr=null}return}
@@ -233,11 +233,11 @@ document.addEventListener("input",function(e){var t=e.target;if(t&&(t.dataset.sk
 document.addEventListener("change",function(e){var t=e.target;if(t&&t.id==="bkf"){if(t.files[0])importBackup(t.files[0]);t.value=""}});
 document.addEventListener("click",function(e){
   var b=e.target.closest("button");if(!b){if(menuId||gmId||addMenu||cardMenu){menuId=null;gmId=null;addMenu=false;cardMenu=null;render()}return}var l=cur();if(!b.dataset.mn)menuId=null;if(!b.dataset.cm)cardMenu=null;if(!b.dataset.gm)gmId=null;if(b.id!=="plus")addMenu=false;
-  if(b.dataset.open){S.active=b.dataset.open;dayOpen=false;progOpen=false;inList=true;editing=false;lastG="";addMode=null;addMenu=false;addAt="";openId=null;histId=null;try{history.pushState({tr:1},"")}catch(x){}}
+  if(b.dataset.open){S.active=b.dataset.open;expanded={};dayOpen=false;progOpen=false;inList=true;editing=false;lastG="";addMode=null;addMenu=false;addAt="";openId=null;histId=null;try{history.pushState({tr:1},"")}catch(x){}}
   else if(b.id==="nt"){addNew=true;newName="";newDays=[selDay==null?new Date().getDay():selDay];render();var nl=document.getElementById("nl");if(nl)nl.focus();return}
   else if(b.dataset.nc){addNew=false;newName="";newDays=[];render();return}
   else if(b.id==="al"){return addList()}
-  else if(b.dataset.home){if(history.state&&history.state.tr){history.back();return}inList=false;editing=false;addMode=null;addMenu=false;addAt="";openId=null;histId=null}
+  else if(b.dataset.home){if(history.state&&history.state.tr){history.back();return}expanded={};inList=false;editing=false;addMode=null;addMenu=false;addAt="";openId=null;histId=null}
   else if(b.id==="plus"){addMenu=!addMenu;render();return}
   else if(b.dataset.am){addMenu=false;libSel=[];exTxt="";addMode=b.dataset.am;addAt="";grpSel=[];render();window.scrollTo(0,0);return}
   else if(b.dataset.ac){addMode=null;libSel=[];grpSel=[];exTxt="";render();return}
