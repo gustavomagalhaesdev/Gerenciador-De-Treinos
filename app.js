@@ -1,5 +1,5 @@
 var KEY=document.body.dataset.key||"treinos-v1",S={lists:[],active:null},editing=false,openId=null,menuId=null,histId=null,lastG="",addMode=null,addMenu=false,addAt="",gmId=null,inList=false,addNew=false;
-var inSet=false,ordOn=false,cardMenu=null,grpSel=[],expanded={},odr=null,progOpen=false,libSel=[],exTxt="",dayOpen=false,selDay=null,newDays=[],newName="";
+var inSet=false,ordOn=false,ordMode="x",cardMenu=null,grpSel=[],expanded={},odr=null,progOpen=false,libSel=[],exTxt="",dayOpen=false,selDay=null,newDays=[],newName="";
 function getTheme(){try{return localStorage.getItem(KEY+"-tema")||"auto"}catch(e){return "auto"}}
 function applyTheme(t){var r=document.documentElement;if(t==="light"||t==="dark")r.setAttribute("data-theme",t);else r.removeAttribute("data-theme")}
 function setTheme(t){try{localStorage.setItem(KEY+"-tema",t)}catch(e){}applyTheme(t)}
@@ -46,13 +46,22 @@ function progSecHtml(l){
 function reorderEx(l,id,to){var it=l.items.find(function(x){return x.id===id});if(!it)return;var k=gk(it),pos=[];l.items.forEach(function(x,n){if(gk(x)===k)pos.push(n)});var arr=pos.map(function(n){return l.items[n]});arr.splice(arr.indexOf(it),1);arr.splice(Math.max(0,Math.min(to,arr.length)),0,it);pos.forEach(function(n,m){l.items[n]=arr[m]})}
 function reorderGrp(l,key,to){var gs=gsync(l),a=gs.findIndex(function(x){return x.toLowerCase()===key});if(a<0)return;var t=gs.splice(a,1)[0];gs.splice(Math.max(0,Math.min(to,gs.length)),0,t);l.groups=gs}
 function renderOrd(o,l){
-  var gs=gsync(l);
+  var gs=gsync(l),g=ordMode==="g";
   function rows(arr){return arr.map(function(it){return '<div class="orw" data-od="x:'+it.id+'"><span class="ot2">'+esc(it.text)+'</span></div>'}).join("")}
-  var h='<div class="hsw"><button class="bk" data-ob="1">← Concluir</button><h2 class="hst">Reordenar exercícios</h2><p class="hsb">'+esc(l.name)+' · segure e arraste para mudar a ordem</p>',un=l.items.filter(function(i){return !gk(i)});
-  if(un.length)h+='<div class="card"><div class="h ct">Sem grupo muscular</div>'+rows(un)+'</div>';
-  gs.forEach(function(g){var k=g.toLowerCase(),arr=l.items.filter(function(i){return gk(i)===k});
-    h+='<div class="card ogc" data-od="g:'+esc(k)+'"><div class="ogh"><div class="h ct">'+esc(g)+'</div></div>'+(arr.length?rows(arr):'<p class="pg ps">Sem exercícios.</p>')+'</div>'});
-  if(!l.items.length&&!gs.length)h+='<div class="em">Nenhum exercício ainda.</div>';
+  var h='<div class="hsw"><button class="bk" data-ob="1">← Concluir</button><h2 class="hst">'+(g?'Reordenar grupos':'Reordenar exercícios')+'</h2><p class="hsb">'+esc(l.name)+' · segure e arraste para mudar a ordem</p>'
+    +'<div class="th"><button data-omode="g" class="'+(g?'on':'')+'">Grupos</button><button data-omode="x" class="'+(g?'':'on')+'">Exercícios</button></div>';
+  if(g){
+    h+=gs.length
+      ?'<div class="card">'+gs.map(function(x){return '<div class="orw" data-od="g:'+esc(x.toLowerCase())+'"><span class="ot2">'+esc(x)+'</span></div>'}).join("")+'</div>'
+      :'<div class="em">Nenhum grupo muscular ainda.</div>';
+  }else{
+    var un=l.items.filter(function(i){return !gk(i)});
+    if(un.length)h+='<div class="card"><p class="pg ps">Sem grupo muscular</p>'+rows(un)+'</div>';
+    gs.forEach(function(x){var k=x.toLowerCase(),arr=l.items.filter(function(i){return gk(i)===k});
+      if(!arr.length)return;
+      h+='<div class="card"><p class="pg ps">'+esc(x)+'</p>'+rows(arr)+'</div>'});
+    if(!l.items.length)h+='<div class="em">Nenhum exercício ainda.</div>';
+  }
   o.hidden=false;document.body.style.overflow="hidden";o.innerHTML=h+'</div>'
 }
 function renderHs(){
@@ -88,7 +97,7 @@ function panel(i){
   return '<div class="pr sgp">'+(ss.length?'<div class="sg sh"><span>SÉRIE</span><span>ANTERIOR</span><span>KG</span><span>REPS</span><span>✓</span></div>':cpBtn(i))+rows+'<button class="addd" style="margin-top:10px" data-sa="'+i.id+'">+ Adicionar série</button>'+'</div>'
 }
 function render(){render0();renderHs()}
-function liHtml(i){var col=isCollapsed(i);return '<li data-id="'+i.id+'" data-g="'+esc(gk(i))+'" class="'+(i.done?'done':'')+(col?' col':'')+'"><button class="t tgl" data-tg="'+i.id+'" aria-expanded="'+!col+'"><span class="nm">'+esc(i.text)+'</span>'+sum(i)+'</button><button class="x" data-mn="'+i.id+'" aria-label="Mais opções">⋯</button>'+(menuId===i.id?'<div class="mn"><button class="opt" data-om="1">↕ Reordenar exercícios</button><button class="del" data-rm="'+i.id+'">🗑 Excluir</button></div>':'')+(col?'':panel(i))+'</li>'}
+function liHtml(i){var col=isCollapsed(i);return '<li data-id="'+i.id+'" data-g="'+esc(gk(i))+'" class="'+(i.done?'done':'')+(col?' col':'')+'"><button class="t tgl" data-tg="'+i.id+'" aria-expanded="'+!col+'"><span class="nm">'+esc(i.text)+'</span>'+sum(i)+'</button><button class="x" data-mn="'+i.id+'" aria-label="Mais opções">⋯</button>'+(menuId===i.id?'<div class="mn"><button class="opt" data-om="x">↕ Reordenar exercícios</button><button class="del" data-rm="'+i.id+'">🗑 Excluir</button></div>':'')+(col?'':panel(i))+'</li>'}
 function norm(t){return String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
 function libBase(g){var k=String(g||"").toLowerCase(),r=[];if(typeof EXLIB!=="undefined")Object.keys(EXLIB).forEach(function(x){if(x.toLowerCase()===k)r=EXLIB[x]});return r}
 function libPers(g){return (S.lib&&S.lib[String(g||"").toLowerCase()])||[]}
@@ -133,7 +142,7 @@ function listHtml(l){
   if(!l.items.length&&!gs.length)return '<div class="em">Nenhum exercício ainda.</div>';
   var h=l.items.filter(function(i){return !gk(i)}).map(liHtml).join("");
   gs.forEach(function(g){var k=g.toLowerCase();
-    h+='<li class="gh"><span class="gt">'+esc(g)+'</span><button class="x gx" data-gm="'+esc(k)+'" aria-label="Opções do grupo">⋯</button>'+(gmId===k?'<div class="mn"><button class="opt" data-om="1">↕ Reordenar exercícios</button><button class="del" data-gd="'+esc(k)+'">🗑 Excluir grupo</button></div>':'')+'</li>';
+    h+='<li class="gh"><span class="gt">'+esc(g)+'</span><button class="x gx" data-gm="'+esc(k)+'" aria-label="Opções do grupo">⋯</button>'+(gmId===k?'<div class="mn"><button class="opt" data-om="g">↕ Reordenar grupos</button><button class="del" data-gd="'+esc(k)+'">🗑 Excluir grupo</button></div>':'')+'</li>';
     h+=l.items.filter(function(i){return gk(i)===k}).map(liHtml).join("")});
   return h
 }
@@ -244,7 +253,8 @@ document.addEventListener("click",function(e){
   else if(b.dataset.cr){var lr=S.lists.find(function(x){return x.id===b.dataset.cr});if(lr){var nn=prompt("Novo nome do treino",lr.name);if(nn!==null&&nn.trim())lr.name=nn.trim().slice(0,40)}}
   else if(b.dataset.cd){var ld=S.lists.find(function(x){return x.id===b.dataset.cd});if(ld){if(!confirm("Excluir o treino "+ld.name+"?")){render();return}S.lists=S.lists.filter(function(x){return x.id!==ld.id});if(S.active===ld.id)S.active=S.lists.length?S.lists[0].id:null}}
   else if(b.dataset.tg&&l){var it7=l.items.find(function(x){return x.id===b.dataset.tg});if(it7)expanded[it7.id]=isCollapsed(it7)}
-  else if(b.dataset.om){menuId=null;ordOn=true}
+  else if(b.dataset.om){menuId=null;gmId=null;ordOn=true;ordMode=b.dataset.om==="g"?"g":"x"}
+  else if(b.dataset.omode){ordMode=b.dataset.omode==="g"?"g":"x"}
   else if(b.dataset.ob){ordOn=false}
   else if(b.dataset.sr&&l){var q=b.dataset.sr.split(":"),it2=l.items.find(function(x){return x.id===q[0]});if(it2&&it2.sets&&it2.sets[+q[1]]){if(!confirm("Remover a série "+(+q[1]+1)+"?"))return;it2.sets.splice(+q[1],1);it2.done=it2.sets.length>0&&it2.sets.every(isOk)}}
   else if(b.dataset.sa&&l){var it4=l.items.find(function(x){return x.id===b.dataset.sa});if(it4){var ss4=it4.sets=it4.sets||[],h4=lastHist(it4),pv4=h4&&h4.sets&&h4.sets[ss4.length],ls4=ss4[ss4.length-1];ss4.push({kg:pv4?pv4.kg:(ls4?ls4.kg:""),reps:pv4?pv4.reps:(ls4?ls4.reps:""),ok:false});it4.done=false}}
