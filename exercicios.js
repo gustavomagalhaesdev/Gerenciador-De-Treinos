@@ -16,12 +16,12 @@ var EXLIB={
 "Tríceps":[
 "Tríceps Pulley","Tríceps Corda","Tríceps Testa com Barra","Tríceps Testa Halteres",
 "Tríceps Francês Halteres","Tríceps Francês Polia","Tríceps Coice","Tríceps Banco",
-"Mergulho nas Paralelas","Supino Fechado","Tríceps Máquina"
+"Mergulho nas Paralelas","Supino Fechado","Tríceps Máquina","Tríceps Unilateral"
 ],
 "Costas":[
-"Puxada Frontal","Puxada Triângulo","Puxada Supinada","Barra Fixa",
-"Remada Curvada com Barra","Remada Curvada Supinada","Remada Baixa Triângulo","Remada Cavalinho",
-"Remada Unilateral Halter","Remada Máquina","Pulldown Corda","Levantamento Terra"
+"Puxada Alta","Puxada Triângulo","Puxada Supinada","Puxada Unilateral Polia","Puxada Unilateral Máquina","Puxada Fechada Máquina","Barra Fixa",
+"Remada Curvada com Barra","Remada Curvada Supinada","Remada Baixa Triângulo","Remada Cavalinho","T-Bar",
+"Remada Unilateral Halter","Remada Unilateral Máquina","Remada Máquina","Pulldown Corda","Levantamento Terra"
 ],
 "Bíceps":[
 "Rosca Direta com Barra","Rosca Direta Barra W","Rosca Alternada Halteres","Rosca Martelo",
