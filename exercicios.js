@@ -15,7 +15,7 @@ var EXLIB={
 ],
 "Tríceps":[
 "Tríceps Pulley","Tríceps Corda","Tríceps Testa com Barra","Tríceps Testa Halteres",
-"Tríceps Francês Halteres","Tríceps Francês Polia","Tríceps Coice","Tríceps Banco",
+"Tríceps Francês Halteres","Tríceps Francês Polia"," Tríceps Francês Unilateral","Tríceps Coice","Tríceps Banco",
 "Mergulho nas Paralelas","Supino Fechado","Tríceps Máquina","Tríceps Unilateral"
 ],
 "Costas":[
